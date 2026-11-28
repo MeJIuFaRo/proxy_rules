@@ -79,6 +79,12 @@ telegram.website
 teleg.xyz
 telegram.xyz
 
+# --- LinkedIn ---
+linkedin.com
+licdn.com
+lnkd.in
+lnkdns.net
+
 # --- Docker ---
 docker.io
 

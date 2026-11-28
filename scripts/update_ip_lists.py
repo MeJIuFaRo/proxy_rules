@@ -13,6 +13,7 @@ Sources (in priority order):
   unifi      - IPv4 blocks registered to Ubiquiti Latvia and Sweden in RIPE
   nintendo   - Nintendo of America ASN prefixes + European RIPE allocations
   telegram   - official Telegram IPv4 CIDR list
+  linkedin   - prefixes announced by LinkedIn ASNs (RIPEstat)
 
 Files written into lists/:
   <source>.txt - plain IPv4 CIDR list of one source
@@ -107,6 +108,11 @@ SOURCES = [
         ripe_orgs=["ORG-NOEG1-RIPE", "ORG-NERA4-RIPE"],
     ),
     Source("telegram", "Telegram", urls=["https://core.telegram.org/resources/cidr.txt"]),
+    Source(
+        "linkedin",
+        "LinkedIn",
+        asns=[13443, 14413, 20049, 20366, 30427, 40793, 55163, 132406, 132466, 137709, 202745],
+    ),
 ]
 
 Network = ipaddress.IPv4Network
