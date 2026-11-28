@@ -56,6 +56,7 @@ IP-подсети из `lists/vpn.rsc` работают независимо о�
 | Ubiquiti / UniFi | IPv4-блоки Ubiquiti Latvia (`ORG-US144-RIPE`) и Ubiquiti Sweden (`ORG-USA20-RIPE`) в базе RIPE, домены в статичном списке [vpn.txt](https://github.com/MeJIuFaRo/proxy_rules/blob/main/dns/vpn.txt) |
 | Nintendo | IPv4-префиксы AS11278 Nintendo of America (RIPEstat) + диапазоны Nintendo of Europe (`ORG-NOEG1-RIPE`) и Nintendo European Research and Development (`ORG-NERA4-RIPE`) из RIPE Database |
 | Telegram | IPv4-подсети из [официального списка Telegram](https://core.telegram.org/resources/cidr.txt) |
+| LinkedIn | IPv4-префиксы ASN LinkedIn по данным RIPEstat. Сборка проверяет ASN [LinkedIn Corporation](https://whois.arin.net/rest/org/LINKE-1/asns), подразделений в [Сингапуре](https://rdap.apnic.net/autnum/132406) и [Китае](https://rdap.apnic.net/autnum/137709), а также [LinkedIn Austria](https://rdap.db.ripe.net/autnum/202745). |
 
 Хосты, которые резолвятся в /32, перечислены в `SOURCES` в `scripts/update_ip_lists.py`.
 Сеть, уже покрытая источником выше по таблице, второй раз не добавляется.
