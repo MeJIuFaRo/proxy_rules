@@ -79,6 +79,15 @@ telegram.website
 teleg.xyz
 telegram.xyz
 
+# --- Signal ---
+signal.org
+signal.art
+signal.group
+signal.link
+signal.me
+signal.tube
+signalcaptchas.org
+
 # --- LinkedIn ---
 linkedin.com
 licdn.com

@@ -57,6 +57,15 @@ IP-подсети из `lists/vpn.rsc` работают независимо о�
 | Nintendo | IPv4-префиксы AS11278 Nintendo of America (RIPEstat) + диапазоны Nintendo of Europe (`ORG-NOEG1-RIPE`) и Nintendo European Research and Development (`ORG-NERA4-RIPE`) из RIPE Database |
 | Telegram | IPv4-подсети из [официального списка Telegram](https://core.telegram.org/resources/cidr.txt) |
 | LinkedIn | IPv4-префиксы ASN LinkedIn по данным RIPEstat. Сборка проверяет ASN [LinkedIn Corporation](https://whois.arin.net/rest/org/LINKE-1/asns), подразделений в [Сингапуре](https://rdap.apnic.net/autnum/132406) и [Китае](https://rdap.apnic.net/autnum/137709), а также [LinkedIn Austria](https://rdap.db.ripe.net/autnum/202745). |
+| Signal | Анонсы [AS397755 Signal Messenger](https://rdap.arin.net/registry/autnum/397755) и запасные IPv4-адреса рабочих серверов из [Signal Android](https://github.com/signalapp/Signal-Android/blob/main/app/static-ips.properties), [Signal Desktop](https://github.com/signalapp/Signal-Desktop/blob/main/build/dns-fallback.json) и [libsignal](https://github.com/signalapp/libsignal/blob/main/rust/net/src/env.rs). |
+
+Для Signal правило `signal.org` покрывает чат, доставку вложений и серверы
+звонков, включая `turn3.voip.signal.org` и `sfu.voip.signal.org`. Для ссылок и
+стикеров добавлены `signal.art`, `signal.group`, `signal.link`, `signal.me` и
+`signal.tube`, для CAPTCHA — `signalcaptchas.org`.
+Часть запасных IP обслуживает общая инфраструктура CDN, поэтому трафик других
+сервисов на тех же адресах тоже может попасть в VPN.
+[Сетевые требования Signal](https://support.signal.org/hc/en-us/articles/360007320291-Firewall-and-Internet-settings) · [Настройки Signal Desktop](https://github.com/signalapp/Signal-Desktop/blob/main/config/production.json)
 
 Хосты, которые резолвятся в /32, перечислены в `SOURCES` в `scripts/update_ip_lists.py`.
 Сеть, уже покрытая источником выше по таблице, второй раз не добавляется.
