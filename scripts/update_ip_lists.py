@@ -14,6 +14,7 @@ Sources (in priority order):
   nintendo   - Nintendo of America ASN prefixes + European RIPE allocations
   telegram   - official Telegram IPv4 CIDR list
   linkedin   - prefixes announced by LinkedIn ASNs (RIPEstat)
+  signal     - Signal Messenger ASN prefixes + production client fallback IPs
 
 Files written into lists/:
   <source>.txt - plain IPv4 CIDR list of one source
@@ -44,6 +45,9 @@ OUT_DIR = pathlib.Path(__file__).resolve().parent.parent / "lists"
 USER_AGENT = "proxy-rules-updater"
 RIPESTAT_URL = "https://stat.ripe.net/data/announced-prefixes/data.json"
 RIPE_DB_SEARCH_URL = "https://rest.db.ripe.net/search.json"
+SIGNAL_ANDROID_URL = "https://raw.githubusercontent.com/signalapp/Signal-Android/main/app/static-ips.properties"
+SIGNAL_DESKTOP_URL = "https://raw.githubusercontent.com/signalapp/Signal-Desktop/main/build/dns-fallback.json"
+SIGNAL_LIBSIGNAL_URL = "https://raw.githubusercontent.com/signalapp/libsignal/main/rust/net/src/env.rs"
 
 
 @dataclass
@@ -113,6 +117,7 @@ SOURCES = [
         "LinkedIn",
         asns=[13443, 14413, 20049, 20366, 30427, 40793, 55163, 132406, 132466, 137709, 202745],
     ),
+    Source("signal", "Signal", asns=[397755]),
 ]
 
 Network = ipaddress.IPv4Network
@@ -206,6 +211,76 @@ def ripe_org_inetnums(org: str) -> set[Network]:
     return nets
 
 
+def signal_ipv4_array(body: str, item: str, field: str) -> set[Network]:
+    # Validate the whole array so a changed format cannot silently drop an address.
+    if not re.fullmatch(rf"\s*{item}(?:\s*,\s*{item})*\s*,?\s*", body):
+        raise ValueError(f"Signal: invalid or empty IPv4 array in {field}")
+    return {Network(ipaddress.IPv4Address(value)) for value in re.findall(item, body)}
+
+
+def signal_android_ips(text: str) -> set[Network]:
+    fields = (
+        "service_ips", "storage_ips", "cdn_ips", "cdn2_ips", "cdn3_ips",
+        "sfu_ips", "content_proxy_ips", "svr2_ips", "cdsi_ips",
+    )
+    nets = set()
+    for field in fields:
+        values = re.findall(rf"^{field}[ \t]*=([^\n]*)$", text, re.MULTILINE)
+        if len(values) != 1:
+            raise ValueError(f"Signal Android: expected one assignment for {field}")
+        array = re.fullmatch(r"\s*new\s+String\[\]\s*\{([^}]*)\}\s*", values[0])
+        if array is None:
+            raise ValueError(f"Signal Android: invalid array for {field}")
+        nets |= signal_ipv4_array(array[1], r'"([^"]+)"', field)
+    return nets
+
+
+def signal_libsignal_ips(text: str) -> set[Network]:
+    nets = set()
+    for service in ("CHAT", "CDSI", "SVR2", "SVRB_PROD"):
+        # Production and staging configurations sit next to each other in env.rs.
+        name = f"DOMAIN_CONFIG_{service}"
+        blocks = re.findall(
+            rf"^const {name}: DomainConfig = DomainConfig \{{(.*?)^\}};",
+            text, re.MULTILINE | re.DOTALL,
+        )
+        if len(blocks) != 1 or "\nconst " in blocks[0]:
+            raise ValueError(f"libsignal: expected one configuration for {name}")
+        arrays = re.findall(r"^\s*ip_v4:\s*&\[([^\]]*)\]\s*,", blocks[0], re.MULTILINE)
+        if len(arrays) != 1:
+            raise ValueError(f"libsignal: expected one IPv4 array in {name}")
+        item = r'ip_addr!\(\s*v4\s*,\s*"([^"]+)"\s*\)'
+        nets |= signal_ipv4_array(arrays[0], item, name)
+    return nets
+
+
+def signal_desktop_ips(text: str) -> set[Network]:
+    domains = {
+        "chat.signal.org", "cdsi.signal.org", "cdn.signal.org", "cdn2.signal.org",
+        "cdn3.signal.org", "sfu.voip.signal.org", "storage.signal.org", "updates2.signal.org",
+    }
+    by_domain = {}
+    for entry in json.loads(text):
+        domain = entry["domain"]
+        if domain not in domains:
+            continue
+        if domain in by_domain:
+            raise ValueError(f"Signal Desktop: duplicate fallback for {domain}")
+        addresses = set()
+        for endpoint in entry["endpoints"]:
+            address = ipaddress.ip_address(str(endpoint["address"]))
+            if endpoint["family"] != f"ipv{address.version}":
+                raise ValueError(f"Signal Desktop: wrong address family for {address}")
+            if address.version == 4:
+                addresses.add(Network(address))
+        if not addresses:
+            raise ValueError(f"Signal Desktop: no IPv4 addresses for {domain}")
+        by_domain[domain] = addresses
+    if domains != by_domain.keys():
+        raise ValueError(f"Signal Desktop: missing domains {sorted(domains - by_domain.keys())}")
+    return set.union(*by_domain.values())
+
+
 def resolve(host: str) -> set[Network]:
     infos = socket.getaddrinfo(host, 443, socket.AF_INET, socket.SOCK_STREAM)
     return {ipaddress.ip_network(info[4][0]) for info in infos}
@@ -221,6 +296,10 @@ def fetch(source: Source) -> list[Network]:
         nets |= asn_prefixes(asn)
     for org in source.ripe_orgs:
         nets |= ripe_org_inetnums(org)
+    if source.name == "signal":
+        nets |= signal_android_ips(http_get(SIGNAL_ANDROID_URL))
+        nets |= signal_desktop_ips(http_get(SIGNAL_DESKTOP_URL))
+        nets |= signal_libsignal_ips(http_get(SIGNAL_LIBSIGNAL_URL))
     for host in source.hosts:
         nets |= resolve(host)
     return list(ipaddress.collapse_addresses(nets))
