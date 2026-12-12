@@ -23,6 +23,7 @@ livekit.cloud  # голосовой режим ChatGPT (LiveKit), IP меняю�
 www.wevolver.com
 b-cdn.net
 npmjs.org
+vercel.app
 
 # --- Telegram ---
 telegram.ai
