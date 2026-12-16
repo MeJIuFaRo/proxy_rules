@@ -24,6 +24,7 @@ www.wevolver.com
 b-cdn.net
 npmjs.org
 vercel.app
+firecrawl.dev
 
 # --- Telegram ---
 telegram.ai
