@@ -43,7 +43,7 @@ ROUTED_DNS = ["1.1.1.1/32", "8.8.8.8/32", "8.8.4.4/32"]  # 8.8.4.4: dns.google (
 DNS_SETTINGS = {
     "address-list-extra-time": "1d",
     "allow-remote-requests": "yes",
-    "cache-size": "24576KiB",
+    "cache-size": "27648KiB",
 }
 
 # /ip dns adlist add url=... ssl-verify=no (added only if the url is missing)

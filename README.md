@@ -105,7 +105,7 @@ DoH Google и Cloudflare); существующий forwarder не меняет�
 (константы `DNS_SETTINGS` и `ADLISTS` в `scripts/build_dns_rsc.py`):
 
 ```routeros
-/ip dns set address-list-extra-time=1d allow-remote-requests=yes cache-size=24576KiB
+/ip dns set address-list-extra-time=1d allow-remote-requests=yes cache-size=27648KiB
 /ip dns adlist add url=https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts ssl-verify=no
 /ip dns adlist add url=https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt ssl-verify=no
 ```
